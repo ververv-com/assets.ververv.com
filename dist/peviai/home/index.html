@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pevi AI - Private AI. No Account Required.</title>
+    <meta name="description" content="Ask, write, reason, and understand photos with an AI assistant designed around your privacy.">
+    <link rel="icon" href="../../assets/peviai/icon.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Extracted from Icon */
+            --color-teal: #00A3B1;   /* Book cover darker shade for text/buttons */
+            --color-cyan: #26C6DA;   /* Book cover lighter shade */
+            --color-purple: #9575CD; /* Background bottom shade */
+            --color-yellow: #FFD54F; /* Sparkles */
+            
+            /* Brand Gradient: Fresh Cyan to Soft Purple */
+            --brand-gradient: linear-gradient(135deg, #26C6DA 0%, #00A3B1 50%, #5E60CE 100%);
+            
+            --primary: #00A3B1;
+            --primary-rgb: 0, 163, 177;
+
+            /* Modern Palette */
+            --bg-body: #F8FDFF; /* Very subtle cool tint */
+            --bg-surface: #FFFFFF;
+            --bg-surface-hover: #F0F9FA;
+            
+            --text-main: #1E293B; /* Slate 800 */
+            --text-muted: #64748B; /* Slate 500 */
+            --text-light: #FFFFFF;
+
+            --radius-xl: 32px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+
+            /* Smoother Shadows - Tinted with Cyan */
+            --shadow-sm: 0 2px 8px rgba(0, 163, 177, 0.08);
+            --shadow-md: 0 6px 16px rgba(0, 163, 177, 0.1);
+            --shadow-lg: 0 12px 32px rgba(0, 163, 177, 0.12);
+            --shadow-xl: 0 24px 48px rgba(0, 163, 177, 0.15);
+            --shadow-glow: 0 0 80px rgba(38, 198, 218, 0.3);
+
+            --container-width: 1120px;
+            --nav-height: 72px;
+        }
+
+        
+        :root {
+            --primary: #385574;
+            --primary-rgb: 56, 85, 116;
+            --color-teal: #385574; /* Fallback for where teal is used */
+            --color-purple: #BFE1D7;
+            --color-yellow: #F0C494;
+            --brand-gradient: linear-gradient(135deg, #385574 0%, #BFE1D7 58%, #F0C494 100%);
+        }
+        
+
+        
+        :root {
+            --feature-image-max-width: 420px;
+        }
+        
+
+        
+        :root {
+            --feature-image-max-height: 620px;
+        }
+        
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-feature-settings: "ss01", "ss02", "cv01", "cv02"; /* Enable font features */
+        }
+
+        /* Noise Texture */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Utilities */
+        .container {
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .text-center { text-align: center; }
+        
+        .section-padding {
+            padding: 140px 0;
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: rgba(250, 250, 250, 0.8); /* Match bg-body with opacity */
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow-sm);
+            border-bottom-color: rgba(0,0,0,0.05);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover { color: var(--text-main); }
+
+        .btn-primary {
+            background: var(--brand-gradient);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 100px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 20px rgba(0, 163, 177, 0.25);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 163, 177, 0.35);
+            filter: brightness(1.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding-top: calc(var(--nav-height) + 80px);
+            padding-bottom: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: -40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140vw;
+            height: 140vh;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(38, 198, 218, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 80% 40%, rgba(149, 117, 205, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.8) 0%, transparent 100%);
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+            opacity: 0.8;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-icon-wrapper {
+            position: relative;
+            margin-bottom: 48px;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .hero-icon-wrapper:hover {
+            transform: scale(1.05) rotate(-2deg);
+        }
+
+        .hero-icon {
+            width: 140px;
+            height: 140px;
+            border-radius: 36px;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            background: var(--brand-gradient);
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 1;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.95); }
+            50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.05); }
+            100% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        .hero-title {
+            font-size: clamp(48px, 6vw, 88px);
+            line-height: 1.05;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 24px;
+            color: var(--text-main);
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--color-teal) 70%, var(--color-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(20px, 3vw, 24px);
+            color: var(--text-muted);
+            line-height: 1.5;
+            max-width: 640px;
+            margin-bottom: 56px;
+            font-weight: 500;
+        }
+
+        .app-store-btn {
+            display: inline-block;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .app-store-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .app-store-btn img {
+            height: 60px;
+            display: block;
+        }
+
+        /* Screenshots */
+        .screenshots {
+            padding: 120px 0;
+            background: linear-gradient(to bottom, var(--bg-body), var(--bg-surface));
+            overflow: hidden;
+        }
+
+        .screenshots-track {
+            display: flex;
+            gap: 48px;
+            padding: 60px 24px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            /* scrollbar-width: none; */
+            /* mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); */
+            /* -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); */
+        }
+
+        /* .screenshots-track::-webkit-scrollbar { display: none; } */
+
+        .screenshot-card {
+            flex: 0 0 340px;
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            scroll-snap-align: center;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: white;
+            position: relative;
+            border: 10px solid #fff; /* Mockup border */
+        }
+
+        .screenshot-card:hover {
+            transform: translateY(-16px);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.12);
+        }
+
+        .screenshot-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 38px;
+        }
+
+        /* Features */
+        .features {
+            background: var(--bg-body);
+        }
+
+        .feature-block {
+            display: flex;
+            align-items: center;
+            gap: 120px;
+            margin-bottom: 200px;
+        }
+
+        .feature-block:last-child { margin-bottom: 0; }
+        .feature-block:nth-child(even) { flex-direction: row-reverse; }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 122, 255, 0.08);
+            padding: 8px 16px;
+            border-radius: 100px;
+        }
+
+        /* Cycle through brand colors for features */
+        .feature-block:nth-child(1) .feature-label { color: var(--color-blue); background: rgba(0, 122, 255, 0.1); }
+        .feature-block:nth-child(2) .feature-label { color: var(--color-purple); background: rgba(88, 86, 214, 0.1); }
+        .feature-block:nth-child(3) .feature-label { color: var(--color-green); background: rgba(52, 199, 89, 0.1); }
+        .feature-block:nth-child(4) .feature-label { color: var(--color-orange); background: rgba(255, 149, 0, 0.1); }
+
+        .feature-title {
+            font-size: 56px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+        }
+
+        .feature-desc {
+            font-size: 20px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .feature-visual {
+            flex: 1.2;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .feature-visual::before {
+            content: none;
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(var(--primary-rgb), 0.08) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .feature-img {
+            width: 100%;
+            max-width: var(--feature-image-max-width);
+            max-height: var(--feature-image-max-height);
+            object-fit: contain;
+            border-radius: 0;
+            box-shadow: none;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.5s ease;
+        }
+        
+        .feature-block:hover .feature-img {
+            transform: scale(1.02) rotateY(2deg);
+        }
+
+        /* How it works / Steps */
+        .steps-section {
+            background: var(--bg-surface);
+            position: relative;
+            border-top: 1px solid rgba(0,0,0,0.03);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 100px;
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+        }
+
+        .section-subtitle {
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 48px;
+            position: relative;
+        }
+
+        /* Connecting line */
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--text-muted) 50%, transparent);
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            background: white;
+            padding: 40px 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .step-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(var(--primary-rgb), 0.1);
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-surface-hover);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 24px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            color: var(--primary);
+        }
+
+        .step-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .step-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* FAQ */
+        .faq-section {
+            background: var(--bg-body);
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .faq-card {
+            background: white;
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .faq-card:hover {
+            border-color: rgba(0,0,0,0.08);
+            box-shadow: var(--shadow-md);
+        }
+
+        .faq-card[open] {
+            background: white;
+            box-shadow: var(--shadow-md);
+            border-color: rgba(var(--primary-rgb), 0.2);
+        }
+
+        .faq-q {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-main);
+            list-style: none;
+        }
+        
+        .faq-q::-webkit-details-marker { display: none; }
+        
+        .faq-q::after {
+            content: '+';
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-card[open] .faq-q::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-a {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0,0,0,0.03);
+        }
+
+        /* Footer */
+        .footer {
+            background: #F8FAFC; /* Slate 50 */
+            color: var(--text-muted);
+            padding: 100px 0 60px;
+            border-top: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0;
+        }
+
+        .footer-brand {
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .footer-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .footer-nav {
+            display: flex;
+            gap: 40px;
+        }
+
+        .footer-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .footer-nav a:hover { color: var(--text-main); }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 48px; }
+            .feature-block {
+                flex-direction: column;
+                text-align: center;
+                gap: 48px;
+                margin-bottom: 120px;
+            }
+            .feature-block:nth-child(even) { flex-direction: column; }
+            .feature-visual { width: 100%; }
+            .steps-grid::before { display: none; }
+            .footer-content {
+                flex-direction: column;
+                gap: 48px;
+                text-align: center;
+                align-items: center;
+            }
+            .footer-nav {
+                flex-direction: column;
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="nav-brand">
+                <img src="../../assets/peviai/icon.png" alt="Pevi AI">
+                Pevi AI
+            </a>
+            <div class="nav-actions">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#support" class="nav-link">Support</a>
+                <a href="https://apps.apple.com/app/id6815242871" class="btn-primary">View on App Store</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="container hero-content reveal">
+            <div class="hero-icon-wrapper">
+                <div class="hero-glow"></div>
+                <img src="../../assets/peviai/icon.png" alt="Pevi AI" class="hero-icon">
+            </div>
+            <h1 class="hero-title">Private AI. No Account Required.</h1>
+            <p class="hero-subtitle">Ask, write, reason, and understand photos with an AI assistant designed around your privacy.</p>
+            <a href="https://apps.apple.com/app/id6815242871" class="app-store-btn">
+                <img src="../../assets/common/app-store-badge.svg" alt="Download on the App Store">
+            </a>
+        </div>
+    </section>
+
+    
+    <section class="screenshots reveal">
+        <div class="container">
+            <div class="text-center" style="margin-bottom: 60px;">
+                <h2 class="section-title">Pevi AI in Action</h2>
+            </div>
+        </div>
+        <div class="screenshots-track">
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-01.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-02.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-03.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-04.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-05.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+            <div class="screenshot-card">
+                <img src="../../assets/peviai/screenshot-06.webp" alt="App Screenshot" loading="lazy">
+            </div>
+            
+        </div>
+    </section>
+    
+
+    <section id="features" class="features section-padding">
+        <div class="container">
+            
+            <div class="feature-block reveal">
+                <div class="feature-text">
+                    <span class="feature-label">Feature 01</span>
+                    <h2 class="feature-title">Ask, Write &amp; Explore</h2>
+                    <p class="feature-desc">Draft emails, rewrite paragraphs, translate text, compare ideas, and keep asking follow-up questions in one conversation.</p>
+                </div>
+                <div class="feature-visual">
+                    <img src="../../assets/peviai/screenshot-01.webp" alt="Ask, Write &amp; Explore" class="feature-img">
+                </div>
+            </div>
+            
+            <div class="feature-block reveal">
+                <div class="feature-text">
+                    <span class="feature-label">Feature 02</span>
+                    <h2 class="feature-title">Think Harder</h2>
+                    <p class="feature-desc">Use deeper reasoning for complex questions, plans, and decisions when you need more than a quick answer.</p>
+                </div>
+                <div class="feature-visual">
+                    <img src="../../assets/peviai/screenshot-02.webp" alt="Think Harder" class="feature-img">
+                </div>
+            </div>
+            
+            <div class="feature-block reveal">
+                <div class="feature-text">
+                    <span class="feature-label">Feature 03</span>
+                    <h2 class="feature-title">Understand Photos &amp; Files</h2>
+                    <p class="feature-desc">Ask about photos and screenshots, compare several images, or discuss TXT and Markdown files with Pevi Pro.</p>
+                </div>
+                <div class="feature-visual">
+                    <img src="../../assets/peviai/screenshot-03.webp" alt="Understand Photos &amp; Files" class="feature-img">
+                </div>
+            </div>
+            
+            <div class="feature-block reveal">
+                <div class="feature-text">
+                    <span class="feature-label">Feature 04</span>
+                    <h2 class="feature-title">Private by Design</h2>
+                    <p class="feature-desc">No Pevi account and no developer-operated chat server. Your history stays on your iPhone, while AI requests are processed by Apple Private Cloud Compute.</p>
+                </div>
+                <div class="feature-visual">
+                    <img src="../../assets/peviai/screenshot-06.webp" alt="Private by Design" class="feature-img">
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    
+    <section class="steps-section section-padding">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2 class="section-title">Start in Seconds</h2>
+                <p class="section-subtitle">No sign-up, no account, and no complicated setup.</p>
+            </div>
+            <div class="steps-grid reveal">
+                
+                <div class="step-card">
+                    <div class="step-icon">01</div>
+                    <h3 class="step-title">Open and Ask</h3>
+                    <p class="step-desc">Start a conversation immediately without creating an account.</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-icon">02</div>
+                    <h3 class="step-title">Choose the Depth</h3>
+                    <p class="step-desc">Use regular chat or select Think harder for deeper reasoning.</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-icon">03</div>
+                    <h3 class="step-title">Add Context</h3>
+                    <p class="step-desc">Attach selected photos, screenshots, TXT, or Markdown files when needed.</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-icon">04</div>
+                    <h3 class="step-title">Keep the Conversation</h3>
+                    <p class="step-desc">Continue with follow-up questions and return to local history later.</p>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+    
+
+    <section id="support" class="faq-section section-padding">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2 class="section-title">Support &amp; FAQ</h2>
+                <p class="section-subtitle">Clear answers about privacy, Pro access, and Apple service requirements.</p>
+            </div>
+            <div class="faq-grid reveal">
+                
+                <details class="faq-card">
+                    <summary class="faq-q">Do I need to create an account?</summary>
+                    <p class="faq-a">No. Pevi AI does not require an app account, email address, or sign-in. You can open the app and start a conversation.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">Where are my conversations stored?</summary>
+                    <p class="faq-a">Your conversation history and attachments are stored locally on your iPhone. They are not synced between devices, and restoring a purchase does not restore your history.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">Is Pevi AI completely offline?</summary>
+                    <p class="faq-a">No. Your history is stored locally, but AI requests, necessary conversation context, and selected attachments are sent to Apple Private Cloud Compute for processing. An internet connection is required.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">What does Pevi Pro unlock?</summary>
+                    <p class="faq-a">Pevi Pro unlocks Think harder, photo and screenshot analysis, multi-image comparison, and TXT or Markdown file conversations. It does not increase Apple service limits.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">Does RevenueCat receive my conversations?</summary>
+                    <p class="faq-a">No. RevenueCat helps verify subscription access and may process transaction metadata and an anonymous app user identifier. Pevi AI does not send your conversations or attachments to RevenueCat.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">What devices are supported?</summary>
+                    <p class="faq-a">AI features require iOS 27 on a compatible iPhone with Apple Intelligence enabled and Apple Private Cloud Compute available. Service availability and limits are controlled by Apple.</p>
+                </details>
+                
+                <details class="faq-card">
+                    <summary class="faq-q">How do I restore or manage my subscription?</summary>
+                    <p class="faq-a">Open Settings in Pevi AI to restore purchases or open the system subscription management screen. Restoring Pro access does not sync local chat history.</p>
+                </details>
+                
+            </div>
+            <div class="text-center reveal" style="margin-top: 80px;">
+                <a href="mailto:support@ververv.com?subject=Pevi%20AI%20Support%20Request&amp;body=Device%3A%20iPhone%0AiOS%20Version%3A%0AApp%20Version%3A%201.0%0A%0APlease%20describe%20your%20issue%20here%3A" class="btn-primary" style="background: var(--bg-surface); color: var(--text-main); border: 1px solid #ddd;">Contact Support</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="footer-brand">
+                        <img src="../../assets/peviai/icon.png" alt="Pevi AI">
+                        Pevi AI
+                    </div>
+                    <p style="color: #666; max-width: 300px; line-height: 1.6; margin-bottom: 16px;">
+                        Ask, write, reason, and understand photos with an AI assistant designed around your privacy.
+                    </p>
+                    <div style="font-size: 12px; color: #86868b;">
+                        &copy; 2026 Keli Inc. All rights reserved.
+                    </div>
+                </div>
+                <div class="footer-nav">
+                    <a href="../privacy/">Privacy</a>
+                    
+                    <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener noreferrer">Terms</a>
+                    
+                    <a href="mailto:support@ververv.com?subject=Pevi%20AI%20Support%20Request&amp;body=Device%3A%20iPhone%0AiOS%20Version%3A%0AApp%20Version%3A%201.0%0A%0APlease%20describe%20your%20issue%20here%3A">Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+
+</body>
+</html>
