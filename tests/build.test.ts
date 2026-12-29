@@ -31,7 +31,10 @@ test('Cloudflare build preserves the public Pevi AI contract', async (context) =
     path.join(temporaryDirectory, 'peviai/home/index.html'),
     'utf8',
   );
-  assert.match(homepage, /&copy; \d{4} Keli Inc\. All rights reserved\./);
+  assert.match(
+    homepage,
+    /&copy; \d{4} VerverV · Operated by Shenzhen Keli Technology Co\., Ltd\. All rights reserved\./,
+  );
   assert.match(homepage, /mailto:support@ververv\.com/);
 
   await assert.rejects(readFile(path.join(temporaryDirectory, 'CNAME')));
